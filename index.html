@@ -1,0 +1,183 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>N4 單字表</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study
+   IDEA a Japanese 単語帳: ring-bound word cards, flipped to self-test
+   PICTURE one large word card at the top that flips to its meaning, with next/prev
+   COLOUR white ground, sumi ink, indigo 藍 field, vermilion 朱 accent
+   TYPE Zen Kaku Gothic New (Japanese) + Noto Sans TC (Chinese)
+   LAYOUT laptop: indigo band with title + stats left, big card right; list below. phone: title, card, filters, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131a);--ink:light-dark(#1b1c20,#eceef3);--mute:light-dark(#5d6170,#a3a8b6);--ai:light-dark(#1e3f73,#16294a);--ai2:light-dark(#e7edf7,#1b2436);--shu:light-dark(#d1402a,#ff7a5c);--line:light-dark(#e3e5ea,#283042);--card:light-dark(#ffffff,#1a2030);--ok:light-dark(#2f7d4f,#6fd29a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;margin:0}
+.jp{font-family:"Zen Kaku Gothic New","Noto Sans TC",sans-serif}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--ai);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+h1{font:900 clamp(34px,5vw,52px)/1.05 "Zen Kaku Gothic New",sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+.sub{color:#d6def0;margin:0 0 22px;max-width:34em}
+.tally{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tally div{border-top:2px solid rgba(255,255,255,.35);padding-top:6px}
+.tally b{display:block;font:700 26px/1.1 "Zen Kaku Gothic New",sans-serif;font-variant-numeric:tabular-nums}
+.tally span{font-size:13px;color:#d6def0}
+.tally .done{border-color:var(--shu)}
+.deck{position:relative;padding-top:18px}
+.rings{position:absolute;top:0;left:28px;display:flex;gap:18px;z-index:2}
+.rings i{width:16px;height:34px;border:3px solid #c9d2e3;border-radius:9px;display:block}
+.card{position:relative;background:var(--card);color:var(--ink);border-radius:14px;min-height:300px;padding:44px 28px 22px;display:grid;grid-template-rows:auto 1fr auto;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18),0 10px 0 -4px #c9d2e3,0 18px 0 -8px #aab6cf;user-select:none}
+.card .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.card .face{display:grid;place-content:center;text-align:center;gap:6px;padding-block:10px}
+.card .w{font:700 clamp(44px,7vw,72px)/1.1 "Zen Kaku Gothic New",sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.card .k{font-size:22px;color:var(--mute)}
+.card .z{font-size:22px;font-weight:500;color:var(--shu)}
+.card .hint{font-size:13px;color:var(--mute);text-align:center}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ai)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.hero button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.hero button:hover{border-color:#fff}
+.hero button.pri{background:var(--shu);border-color:var(--shu)}
+.tools{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.tools .wrap{display:grid;gap:10px}
+.row1{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=search]{font:inherit;font-size:16px;flex:1 1 220px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:0 12px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ai);color:#fff;border-color:var(--ai)}
+.chip.kana{min-width:40px;padding:0 8px;font-family:"Zen Kaku Gothic New",sans-serif}
+.count{font-size:14px;color:var(--mute);white-space:nowrap}
+.list{padding-top:8px}
+h2{font:700 28px/1.1 "Zen Kaku Gothic New",sans-serif;margin:28px 0 8px;color:var(--ai);display:flex;align-items:baseline;gap:10px}
+:root[data-theme=dark] h2{color:#9fb7e6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h2{color:#9fb7e6}}
+h2 small{font:400 14px "Noto Sans TC",sans-serif;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.w{font:700 19px/1.3 "Zen Kaku Gothic New",sans-serif;white-space:nowrap}
+td.k{color:var(--mute);font-family:"Zen Kaku Gothic New",sans-serif;white-space:nowrap}
+td.p span{display:inline-block;font-size:13px;padding:1px 8px;border-radius:6px;background:var(--ai2);white-space:nowrap}
+td.p span.v{background:color-mix(in srgb,var(--shu) 16%,transparent)}
+td.m{width:44px;text-align:center}
+td.m button{min-height:34px;width:34px;padding:0;border-radius:8px;font-size:15px}
+tr.got td.w,tr.got td.z{color:var(--mute)}
+tr.got td.m button{background:var(--ok);border-color:var(--ok);color:#fff}
+body.hide td.z span{background:var(--line);color:transparent;border-radius:4px;cursor:pointer}
+body.hide td.z span.show{background:none;color:inherit}
+rt{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:500;color:var(--mute);letter-spacing:0}
+td.w{line-height:1.9}
+td.w rt{font-size:12px}
+.card .w{line-height:1.5}
+.card .w rt{font-size:.34em}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+.foot{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:32px}
+.foot a{color:inherit}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.card{min-height:260px}}
+@media(max-width:600px){table{font-size:15px}th,td{padding:8px 4px}thead{display:none}tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;padding-block:8px;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}td.w{grid-column:1/span 2;grid-row:1}td.k{grid-column:2;grid-row:1;align-self:end}td.m{grid-column:3;grid-row:1/span 3;align-self:center}td.p{grid-column:1/span 2;grid-row:2}td.z{grid-column:1/span 2;grid-row:3}.rings{left:20px}}
+@media(prefers-reduced-motion:no-preference){.card .face{transition:opacity .15s}}
+</style>
+</head><body>
+
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>N4 單字表</h1>
+      <p class="sub">JLPT Sensei 的 N4 單字清單，共 571 個字，翻成繁體中文。動詞標出 I／II 類和自他動詞。點卡片翻面看答案，記住的字打勾，進度只存在你這台裝置。</p>
+      <div class="tally" id="tally"></div>
+    </div>
+    <div>
+      <div class="deck">
+        <div class="rings"><i></i><i></i></div>
+        <div class="card" id="card" role="button" tabindex="0" aria-label="翻面">
+          <div class="meta"><span id="cNo"></span><span id="cPos"></span></div>
+          <div class="face" id="cFace"></div>
+          <div class="hint" id="cHint">點一下（或按空白鍵）翻面</div>
+        </div>
+      </div>
+      <div class="ctrl">
+        <button id="prev">← 上一張</button>
+        <button id="next">下一張 →</button>
+        <button id="shuf">隨機抽</button>
+        <button id="got" class="pri">記住了 ✓</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tools band">
+  <div class="wrap">
+    <div class="row1">
+      <input type="search" id="q" placeholder="搜尋日文、假名或中文，例如：かえる、搬家" autocomplete="off">
+      <button id="hide" class="chip" aria-pressed="false">遮住中文自我測驗</button>
+      <button id="todo" class="chip" aria-pressed="false">只看還沒記住的</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="chips" id="posChips"></div>
+    <div class="chips" id="rowChips"></div>
+  </div>
+</section>
+
+<section class="band list" style="padding-top:0">
+  <div class="wrap" id="list"></div>
+  <div class="wrap foot band" style="padding-inline:0">
+    資料來源：<a href="https://jlptsensei.com/jlpt-n4-vocabulary-list/">JLPT Sensei N4 Vocabulary List</a>（英文原版），中文翻譯與詞性整理為另外補上，並修正了原表幾處小錯（例如「市民」的讀音、部分動詞的自他動詞標示）。新制日檢官方沒有公布單字範圍，這份清單僅供參考。
+  </div>
+</section>
+
+<script>
+{
+const RAW=[["あ","","感","啊；哎（驚訝、想起某事時）"],["ああ","","副・感","那樣；啊；是的"],["アフリカ","","名","非洲"],["上がる","あがる","五自","上升；上去；（價格）上漲"],["挨拶","あいさつ","名サ","打招呼；致詞"],["味","あじ","名","味道；滋味；（體驗到的）感受"],["アジア","","名","亞洲"],["赤ちゃん","あかちゃん","名","嬰兒；小寶寶"],["赤ん坊","あかんぼう","名","嬰兒"],["アクセサリー","","名","飾品；配件"],["アメリカ","","名","美國；美洲"],["アナウンサー","","名","播報員；主播"],["あんな","","連體","那樣的"],["案内","あんない","名サ","引導；導覽；介紹"],["安心","あんしん","名サ・な形","安心；放心"],["安全","あんぜん","名・な形","安全"],["アルバイト","","名サ","打工；兼差"],["アルコール","","名","酒精；酒類"],["浅い","あさい","い形","淺的"],["遊び","あそび","名","遊戲；玩樂"],["集まる","あつまる","五自","聚集；集合"],["集める","あつめる","一他","收集；召集"],["謝る","あやまる","五他","道歉"],["倍","ばい","名","倍；加倍"],["番組","ばんぐみ","名","（電視、廣播）節目"],["場所","ばしょ","名","地方；場所"],["ベル","","名","鈴；門鈴"],["美術館","びじゅつかん","名","美術館"],["びっくり","","副サ","嚇一跳；吃驚"],["ビル","","名","大樓"],["僕","ぼく","代","我（男性用語）"],["貿易","ぼうえき","名サ","貿易"],["部長","ぶちょう","名","部長；經理"],["ぶどう","","名","葡萄"],["文学","ぶんがく","名","文學"],["文化","ぶんか","名","文化"],["文法","ぶんぽう","名","文法"],["ちゃん","","接尾","（接人名後，表親暱）小～"],["チェック","","名サ","檢查；確認"],["血","ち","名","血"],["力","ちから","名","力量；力氣；能力"],["地理","ちり","名","地理"],["中学校","ちゅうがっこう","名","國中"],["注意","ちゅうい","名サ","注意；小心；提醒"],["注射","ちゅうしゃ","名サ","打針；注射"],["駐車場","ちゅうしゃじょう","名","停車場"],["大分","だいぶ","副","相當；很"],["大学生","だいがくせい","名","大學生"],["大事","だいじ","な形","重要；珍惜"],["大体","だいたい","名・副","大致；大概"],["暖房","だんぼう","名サ","暖氣"],["男性","だんせい","名","男性"],["できるだけ","","副","盡可能"],["電報","でんぽう","名","電報"],["電灯","でんとう","名","電燈"],["どんどん","","副","接連不斷；越來越～"],["泥棒","どろぼう","名","小偷"],["動物園","どうぶつえん","名","動物園"],["道具","どうぐ","名","工具；道具"],["枝","えだ","名","樹枝"],["遠慮","えんりょ","名サ","客氣；迴避；謝絕"],["選ぶ","えらぶ","五他","選擇；挑選"],["エスカレーター","","名","手扶梯"],["ファックス","","名サ","傳真"],["不便","ふべん","名・な形","不方便"],["増える","ふえる","一自","增加"],["深い","ふかい","い形","深的"],["復習","ふくしゅう","名サ","複習"],["複雑","ふくざつ","名・な形","複雜"],["踏む","ふむ","五他","踩；踏"],["船","ふね","名","船"],["降り出す","ふりだす","五自","（雨、雪）開始下"],["布団","ふとん","名","棉被；日式被褥"],["太る","ふとる","五自","變胖"],["普通","ふつう","名・副","普通；一般；通常"],["ガラス","","名","玻璃"],["ガソリン","","名","汽油"],["ガソリンスタンド","","名","加油站"],["ガス","","名","瓦斯；氣體"],["原因","げんいん","名サ","原因"],["下宿","げしゅく","名サ","寄宿；租屋處"],["技術","ぎじゅつ","名","技術"],["ごちそう","","名サ","豐盛的菜餚；請客"],["ごみ","","名","垃圾"],["ご覧になる","ごらんになる","五他","看（「見る」的尊敬語）"],["ご主人","ごしゅじん","名","您先生；（別人的）丈夫"],["ご存じ","ごぞんじ","名","知道（「知っている」的尊敬語）"],["具合","ぐあい","名","狀況；（身體）情況"],["葉","は","名","葉子"],["拝見","はいけん","名サ","拜讀；看（「見る」的謙讓語）"],["歯医者","はいしゃ","名","牙醫"],["はっきり","","副サ","清楚；明確"],["運ぶ","はこぶ","五他","搬運；運送"],["花見","はなみ","名","賞花"],["ハンドバッグ","","名","手提包"],["反対","はんたい","名サ・な形","反對；相反"],["払う","はらう","五他","付錢；支付"],["発音","はつおん","名サ","發音"],["林","はやし","名","樹林"],["恥ずかしい","はずかしい","い形","害羞；丟臉"],["変","へん","名・な形","奇怪；異常"],["返事","へんじ","名サ","回答；回信"],["火","ひ","名","火"],["酷い","ひどい","い形","過分；殘酷；嚴重"],["冷える","ひえる","一自","變冷；著涼"],["髭","ひげ","名","鬍子"],["非常に","ひじょうに","副","非常；極"],["光","ひかり","名","光"],["光る","ひかる","五自","發光；閃耀"],["引き出し","ひきだし","名","抽屜"],["引き出す","ひきだす","五他","拉出；提領（存款）"],["引っ越す","ひっこす","五自","搬家"],["飛行場","ひこうじょう","名","機場"],["開く","ひらく","五自他","打開；開（花）；召開"],["拾う","ひろう","五他","撿；拾"],["昼間","ひるま","名","白天"],["昼休み","ひるやすみ","名","午休"],["久しぶり","ひさしぶり","名・な形","隔了好久；好久不見"],["褒める","ほめる","一他","稱讚"],["翻訳","ほんやく","名サ","翻譯"],["星","ほし","名","星星"],["ほとんど","","名・副","幾乎；大部分"],["法律","ほうりつ","名","法律"],["放送","ほうそう","名サ","播放；廣播"],["一度","いちど","名","一次"],["以外","いがい","名","以外；除了～之外"],["医学","いがく","名","醫學"],["いじめる","","一他","欺負；霸凌"],["以上","いじょう","名","以上；超過"],["以下","いか","名","以下；不超過"],["意見","いけん","名サ","意見；看法"],["生き物","いきもの","名","生物"],["生きる","いきる","一自","活；生存"],["以内","いない","名・接尾","以內"],["田舎","いなか","名","鄉下；故鄉"],["祈る","いのる","五他","祈禱；祝福"],["いっぱい","","名・副・な形","滿；很多；一杯"],["色んな","いろんな","連體","各式各樣的"],["石","いし","名","石頭"],["急ぐ","いそぐ","五自","趕緊；急忙"],["一生懸命","いっしょうけんめい","名・副・な形","拚命；努力"],["頂く","いただく","五他","領受；吃・喝（「もらう／食べる」的謙讓語）"],["致す","いたす","五他","做（「する」的謙讓語）"],["糸","いと","名","線"],["ジャム","","名","果醬"],["字","じ","名","字"],["時代","じだい","名","時代"],["事故","じこ","名","事故；意外"],["事務所","じむしょ","名","辦公室；事務所"],["神社","じんじゃ","名","神社"],["人口","じんこう","名","人口"],["人生","じんせい","名","人生"],["地震","じしん","名","地震"],["辞典","じてん","名","辭典"],["自由","じゆう","名・な形","自由"],["女性","じょせい","名","女性"],["準備","じゅんび","名サ","準備"],["十分","じゅうぶん","名・副・な形","足夠；充分"],["柔道","じゅうどう","名","柔道"],["住所","じゅうしょ","名","地址"],["カーテン","","名","窗簾"],["壁","かべ","名","牆壁"],["課長","かちょう","名","課長"],["帰り","かえり","名","回來；歸途"],["変える","かえる","一他","改變；變更"],["科学","かがく","名","科學"],["鏡","かがみ","名","鏡子"],["海岸","かいがん","名","海岸"],["会議","かいぎ","名サ","會議；開會"],["会議室","かいぎしつ","名","會議室"],["会場","かいじょう","名","會場"],["会話","かいわ","名サ","會話；對話"],["火事","かじ","名","火災"],["格好","かっこう","名","外表；打扮；樣子"],["構う","かまう","五自他","在意；理會；照顧"],["髪","かみ","名","頭髮"],["噛む","かむ","五他","咬；嚼"],["家内","かない","名","內人（稱自己的妻子）"],["必ず","かならず","副","一定；必定"],["悲しい","かなしい","い形","悲傷的"],["考える","かんがえる","一他","想；思考"],["看護婦","かんごふ","名","護士（舊稱，現多用「看護師」）"],["関係","かんけい","名サ","關係"],["彼女","かのじょ","代","她；女朋友"],["簡単","かんたん","名・な形","簡單"],["彼","かれ","代","他；男朋友"],["彼ら","かれら","代","他們"],["形","かたち","名","形狀"],["片付ける","かたづける","一他","整理；收拾"],["硬い","かたい","い形","硬的"],["勝つ","かつ","五自","贏；勝"],["乾く","かわく","五自","乾燥；變乾"],["代わり","かわり","名","代替；代理"],["変わる","かわる","五自","變化；改變"],["通う","かよう","五自","（定期）往返；通勤；上學"],["飾る","かざる","五他","裝飾"],["毛","け","名","毛；毛髮"],["ケーキ","","名","蛋糕"],["怪我","けが","名サ","受傷"],["計画","けいかく","名サ","計畫"],["経験","けいけん","名サ","經驗；經歷"],["警察","けいさつ","名","警察"],["経済","けいざい","名","經濟"],["見物","けんぶつ","名サ","參觀；遊覽"],["喧嘩","けんか","名サ","吵架；打架"],["研究","けんきゅう","名サ","研究"],["研究室","けんきゅうしつ","名","研究室"],["消しゴム","けしゴム","名","橡皮擦"],["景色","けしき","名","景色；風景"],["気","き","名","心情；精神；意識"],["厳しい","きびしい","い形","嚴格的；嚴厲的"],["気分","きぶん","名","心情；（身體）感覺"],["機会","きかい","名","機會"],["危険","きけん","名・な形","危險"],["聞こえる","きこえる","一自","聽得到"],["決まる","きまる","五自","決定（自動詞：被決定）"],["決める","きめる","一他","決定（他動詞）"],["君","きみ","代","你（對平輩或晚輩）"],["気持ち","きもち","名","心情；感受"],["着物","きもの","名","和服"],["近所","きんじょ","名","附近；鄰居"],["絹","きぬ","名","絲綢"],["季節","きせつ","名","季節"],["汽車","きしゃ","名","（蒸汽）火車"],["規則","きそく","名","規則"],["子","こ","名","孩子"],["心","こころ","名","心；內心"],["国際","こくさい","名","國際"],["細かい","こまかい","い形","細小的；詳細的；（錢）零碎的"],["米","こめ","名","米"],["込む","こむ","五自","擁擠"],["今度","こんど","名","這次；下次"],["この間","このあいだ","名","前幾天；最近"],["このごろ","","名","最近；近來"],["コンピュータ","","名","電腦"],["コンサート","","名","音樂會；演唱會"],["今夜","こんや","名","今晚"],["これから","","接續・副","從現在起；今後"],["故障","こしょう","名サ","故障"],["答え","こたえ","名","回答；答案"],["小鳥","ことり","名","小鳥"],["こう","","副","這樣"],["校長","こうちょう","名","校長"],["講堂","こうどう","名","禮堂"],["郊外","こうがい","名","郊外；郊區"],["講義","こうぎ","名サ","（大學）講課"],["工業","こうぎょう","名","工業"],["工場","こうじょう","名","工廠"],["高校","こうこう","名","高中"],["高校生","こうこうせい","名","高中生"],["公務員","こうむいん","名","公務員"],["高等学校","こうとうがっこう","名","高級中學（高中的正式名稱）"],["交通","こうつう","名","交通"],["怖い","こわい","い形","可怕的；害怕"],["壊れる","こわれる","一自","壞掉；損壞"],["壊す","こわす","五他","弄壞；破壞"],["首","くび","名","脖子"],["下さる","くださる","五他","給（我）（「くれる」的尊敬語）"],["雲","くも","名","雲"],["君","くん","接尾","（接男性晚輩、同輩名後）～君"],["比べる","くらべる","一他","比較"],["暮れる","くれる","一自","天黑；（一年）將盡"],["草","くさ","名","草"],["空気","くうき","名","空氣；氣氛"],["空港","くうこう","名","機場"],["客","きゃく","名","客人；顧客"],["教育","きょういく","名サ","教育"],["教会","きょうかい","名","教會"],["興味","きょうみ","名","興趣"],["競争","きょうそう","名サ","競爭"],["急","きゅう","名・な形","突然；緊急；（坡）陡"],["急行","きゅうこう","名サ","快車；急忙前往"],["間違える","まちがえる","一他","弄錯；搞錯"],["参る","まいる","五自","去；來（「行く／来る」的謙讓語）"],["負ける","まける","一自","輸"],["漫画","まんが","名","漫畫"],["間に合う","まにあう","五自","來得及；趕上"],["真ん中","まんなか","名","正中間"],["周り","まわり","名","周圍"],["回る","まわる","五自","轉；繞；巡迴"],["まず","","副","首先"],["召し上がる","めしあがる","五他","吃；喝（「食べる／飲む」的尊敬語）"],["珍しい","めずらしい","い形","稀奇的；少見的"],["見える","みえる","一自","看得見；看起來"],["港","みなと","名","港口"],["味噌","みそ","名","味噌"],["見つかる","みつかる","五自","被找到；被發現"],["見つける","みつける","一他","找到；發現"],["都","みやこ","名","首都；京城"],["湖","みずうみ","名","湖"],["戻る","もどる","五自","返回；回到"],["木綿","もめん","名","棉；棉布"],["森","もり","名","森林"],["もし","","副","如果；假如"],["申し上げる","もうしあげる","一他","說（「言う」的謙讓語，比「申す」更謙恭）"],["申す","もうす","五他","叫做；說（「言う」的謙讓語）"],["もうすぐ","","副","快要；馬上"],["迎える","むかえる","一他","迎接"],["昔","むかし","名","以前；從前"],["向かう","むかう","五自","朝向；前往"],["無理","むり","名サ・な形","勉強；不可能；不合理"],["虫","むし","名","蟲"],["息子","むすこ","名","兒子"],["娘","むすめ","名","女兒"],["投げる","なげる","一他","投；扔"],["泣く","なく","五自","哭"],["無くなる","なくなる","五自","不見；用完；遺失"],["亡くなる","なくなる","五自","過世"],["生","なま","名・接頭","生的；未加工的"],["直る","なおる","五自","（東西）修好"],["治る","なおる","五自","（病）痊癒"],["慣れる","なれる","一自","習慣；熟悉"],["鳴る","なる","五自","響；鳴"],["なるほど","","副・感","原來如此"],["寝坊","ねぼう","名サ","睡過頭；賴床"],["値段","ねだん","名","價格"],["眠い","ねむい","い形","睏的；想睡"],["眠る","ねむる","五自","睡覺"],["熱","ねつ","名","發燒；熱度"],["苦い","にがい","い形","苦的"],["逃げる","にげる","一自","逃跑"],["二階建て","にかいだて","名","兩層樓的建築"],["人形","にんぎょう","名","人偶；娃娃"],["匂い","におい","名","氣味；香味"],["似る","にる","一自","相似；像"],["喉","のど","名","喉嚨"],["残る","のこる","五自","剩下；留下"],["乗り換える","のりかえる","一自他","轉乘；換車"],["乗り物","のりもの","名","交通工具"],["濡れる","ぬれる","一自","淋濕"],["塗る","ぬる","五他","塗；擦"],["盗む","ぬすむ","五他","偷"],["入学","にゅうがく","名サ","入學"],["入院","にゅういん","名サ","住院"],["落ちる","おちる","一自","掉落；落榜"],["踊り","おどり","名","舞蹈"],["驚く","おどろく","五自","驚訝；吃驚"],["踊る","おどる","五自","跳舞"],["お出でになる","おいでになる","五自","在；去；來（「いる／行く／来る」的尊敬語）"],["お祝い","おいわい","名","祝賀；賀禮"],["お嬢さん","おじょうさん","名","令嬡；小姐"],["可笑しい","おかしい","い形","奇怪的；可笑的"],["行う","おこなう","五他","舉行；實施"],["怒る","おこる","五自","生氣"],["起こす","おこす","五他","叫醒；引起"],["億","おく","數","億"],["屋上","おくじょう","名","屋頂；頂樓"],["遅れる","おくれる","一自","遲到；落後"],["贈り物","おくりもの","名","禮物"],["送る","おくる","五他","寄送；送（人）"],["お祭り","おまつり","名","祭典；廟會"],["お見舞い","おみまい","名","探病；慰問"],["お土産","おみやげ","名","伴手禮；土產"],["おもちゃ","","名","玩具"],["思い出す","おもいだす","五他","想起"],["表","おもて","名","正面；外面"],["オートバイ","","名","機車；摩托車"],["お礼","おれい","名","道謝；謝禮"],["折れる","おれる","一自","折斷；彎折"],["下りる","おりる","一自","下來；下（車）"],["折る","おる","五他","折斷；折疊"],["押し入れ","おしいれ","名","壁櫥"],["仰る","おっしゃる","五他","說（「言う」的尊敬語）"],["お宅","おたく","名","府上；貴府"],["音","おと","名","聲音"],["落とす","おとす","五他","弄掉；遺失"],["お釣り","おつり","名","找的零錢"],["夫","おっと","名","丈夫"],["終わり","おわり","名","結束；終了"],["親","おや","名","父母；雙親"],["泳ぎ方","およぎかた","名","游泳的方法"],["パート","","名","兼職；（工作的）部分"],["パソコン","","名","個人電腦"],["ピアノ","","名","鋼琴"],["プレゼント","","名サ","禮物；送禮"],["冷房","れいぼう","名","冷氣"],["レジ","","名","收銀台"],["歴史","れきし","名","歷史"],["連絡","れんらく","名サ","聯絡"],["レポート","","名","報告"],["利用","りよう","名サ","利用；使用"],["理由","りゆう","名","理由"],["留守","るす","名","不在家"],["旅館","りょかん","名","日式旅館"],["両方","りょうほう","名","雙方；兩者"],["寂しい","さびしい","い形","寂寞的"],["下がる","さがる","五自","下降；後退"],["探す","さがす","五他","尋找"],["下げる","さげる","一他","降低；放下"],["最後","さいご","名","最後"],["最近","さいきん","名・副","最近"],["最初","さいしょ","名","最初；第一次"],["坂","さか","名","坡；坡道"],["盛ん","さかん","な形","盛行；繁榮；熱烈"],["昨夜","さくや","名","昨晚"],["サンダル","","名","涼鞋"],["サンドイッチ","","名","三明治"],["産業","さんぎょう","名","產業"],["サラダ","","名","沙拉"],["再来月","さらいげつ","名","下下個月"],["再来週","さらいしゅう","名","下下週"],["差し上げる","さしあげる","一他","給；奉上（「あげる」的謙讓語）"],["騒ぐ","さわぐ","五自","吵鬧；騷動"],["触る","さわる","五自","碰；觸摸（～に触る）"],["生物","せいぶつ","名","生物"],["政治","せいじ","名","政治"],["生活","せいかつ","名サ","生活"],["生命","せいめい","名","生命"],["生産","せいさん","名サ","生產"],["西洋","せいよう","名","西洋；西方"],["世界","せかい","名","世界"],["席","せき","名","座位"],["線","せん","名","線"],["背中","せなか","名","背；背部"],["先輩","せんぱい","名","前輩；學長姐"],["戦争","せんそう","名サ","戰爭"],["説明","せつめい","名サ","說明"],["社長","しゃちょう","名","社長；總經理"],["社会","しゃかい","名","社會"],["市","し","名","市"],["試合","しあい","名サ","比賽"],["叱る","しかる","五他","責罵；斥責"],["仕方","しかた","名","方法；做法"],["試験","しけん","名サ","考試"],["しっかり","","副サ","牢固；可靠；好好地"],["島","しま","名","島"],["市民","しみん","名","市民"],["品物","しなもの","名","物品；商品"],["新聞社","しんぶんしゃ","名","報社"],["親切","しんせつ","名・な形","親切"],["失敗","しっぱい","名サ","失敗"],["調べる","しらべる","一他","調查；查"],["知らせる","しらせる","一他","通知"],["下着","したぎ","名","內衣"],["食料品","しょくりょうひん","名","食品"],["小学校","しょうがっこう","名","小學"],["生じる","しょうじる","一自他","發生；產生"],["紹介","しょうかい","名サ","介紹"],["将来","しょうらい","名","將來"],["小説","しょうせつ","名","小說"],["趣味","しゅみ","名","興趣；嗜好"],["習慣","しゅうかん","名","習慣"],["祖母","そぼ","名","祖母；外祖母"],["育てる","そだてる","一他","養育；培養"],["祖父","そふ","名","祖父；外祖父"],["ソフト","","名・な形","軟體；柔軟的"],["そんな","","連體","那樣的"],["それで","","接續","所以；因此"],["それほど","","副","那麼；那種程度"],["そろそろ","","副","差不多該～了；慢慢地"],["卒業","そつぎょう","名サ","畢業"],["相談","そうだん","名サ","商量；諮詢"],["素晴らしい","すばらしい","い形","極好的；了不起的"],["滑る","すべる","五自","滑；滑倒"],["凄い","すごい","い形","厲害的；驚人的"],["水道","すいどう","名","自來水"],["水泳","すいえい","名サ","游泳"],["すっかり","","副","完全；全部"],["空く","すく","五自","空；（肚子）餓（お腹が空く）"],["スクリーン","","名","螢幕；銀幕"],["隅","すみ","名","角落"],["済む","すむ","五自","結束；了結"],["砂","すな","名","沙子"],["すり","","名","扒手"],["スーツケース","","名","行李箱"],["進む","すすむ","五自","前進；進展"],["ステーキ","","名","牛排"],["ステレオ","","名","音響"],["捨てる","すてる","一他","丟棄"],["数学","すうがく","名","數學"],["スーツ","","名","西裝；套裝"],["正しい","ただしい","い形","正確的"],["退院","たいいん","名サ","出院"],["台風","たいふう","名","颱風"],["タイプ","","名","類型"],["たいてい","","名・副","大多；通常"],["たまに","","副","偶爾"],["棚","たな","名","架子；櫃子"],["誕生","たんじょう","名サ","誕生；出生"],["楽しみ","たのしみ","名・な形","期待；樂趣"],["倒れる","たおれる","一自","倒下；病倒"],["足りる","たりる","一自","足夠"],["足す","たす","五他","加；添"],["畳","たたみ","名","榻榻米"],["建てる","たてる","一他","建造"],["尋ねる","たずねる","一他","詢問"],["訪ねる","たずねる","一他","拜訪"],["手袋","てぶくろ","名","手套"],["丁寧","ていねい","名・な形","有禮貌；仔細"],["テキスト","","名","課本；教材"],["適当","てきとう","名・な形","適當；隨便"],["点","てん","名","點；分數"],["店員","てんいん","名","店員"],["テニス","","名","網球"],["天気予報","てんきよほう","名","天氣預報"],["展覧会","てんらんかい","名","展覽會"],["寺","てら","名","寺廟"],["手伝う","てつだう","五他","幫忙"],["途中","とちゅう","名","途中；半途"],["届ける","とどける","一他","送到；遞交"],["特急","とっきゅう","名","特快車"],["床屋","とこや","名","理髮店"],["特別","とくべつ","名・な形","特別"],["特に","とくに","副","特別；尤其"],["泊まる","とまる","五自","住宿；過夜"],["止める","とめる","一他","停止；關掉；阻止"],["遠く","とおく","名","遠處；遠方"],["通る","とおる","五自","通過；經過"],["取り替える","とりかえる","一他","交換；更換"],["到頭","とうとう","副","終於；到底"],["続ける","つづける","一他","繼續（他動詞）"],["続く","つづく","五自","持續；繼續（自動詞）"],["都合","つごう","名","方便與否；（時間）安排"],["捕まえる","つかまえる","一他","抓住；逮捕"],["漬ける","つける","一他","醃漬；浸泡"],["月","つき","名","月亮；月"],["付く","つく","五自","附著；沾上；（燈）亮"],["妻","つま","名","妻子（稱自己的妻子）"],["連れる","つれる","一他","帶（人、動物）"],["釣る","つる","五他","釣（魚）"],["伝える","つたえる","一他","傳達；轉告"],["包む","つつむ","五他","包；包裹"],["腕","うで","名","手臂；本事"],["植える","うえる","一他","種植"],["動く","うごく","五自","動；移動；運轉"],["伺う","うかがう","五他","拜訪；請教（「訪ねる／聞く」的謙讓語）"],["受ける","うける","一他","接受；參加（考試）"],["受付","うけつけ","名","櫃台；受理"],["生まれ","うまれ","名","出生；出生地"],["運転手","うんてんしゅ","名","司機"],["裏","うら","名","背面；後面"],["嬉しい","うれしい","い形","高興的"],["売り場","うりば","名","賣場；專櫃"],["嘘","うそ","名","謊言"],["打つ","うつ","五他","打；敲"],["美しい","うつくしい","い形","美麗的"],["移る","うつる","五自","遷移；移動；傳染"],["写す","うつす","五他","抄寫；拍照"],["ワープロ","","名","文書處理機"],["別れる","わかれる","一自","分開；分手；道別"],["沸かす","わかす","五他","燒開（水）"],["沸く","わく","五自","（水）沸騰"],["笑う","わらう","五自","笑"],["割れる","われる","一自","破裂；碎"],["割合","わりあい","名・副","比例；比較地"],["忘れ物","わすれもの","名","遺失物；忘記帶的東西"],["焼ける","やける","一自","烤好；燒毀；曬黑"],["焼く","やく","五他","烤；燒"],["役に立つ","やくにたつ","五自","有用；有幫助"],["約束","やくそく","名サ","約定；承諾"],["止む","やむ","五自","（雨等）停止"],["やっぱり","","副","果然；還是"],["優しい","やさしい","い形","溫柔的；體貼的"],["痩せる","やせる","一自","變瘦"],["柔らかい","やわらかい","い形","柔軟的"],["汚れる","よごれる","一自","弄髒；變髒"],["喜ぶ","よろこぶ","五自","高興；喜悅"],["寄る","よる","五自","順道去；靠近"],["予習","よしゅう","名サ","預習"],["予定","よてい","名サ","預定；計畫"],["用","よう","名","事情；用途"],["用意","ようい","名サ","準備"],["用事","ようじ","名","（要辦的）事情"],["予約","よやく","名サ","預約"],["湯","ゆ","名","熱水"],["指","ゆび","名","手指"],["指輪","ゆびわ","名","戒指"],["夢","ゆめ","名","夢；夢想"],["揺れる","ゆれる","一自","搖晃"],["残念","ざんねん","名・な形","可惜；遺憾"],["全然","ぜんぜん","副","完全（不）～（後接否定）"]];
+const POSN={"名":"名詞","名サ":"名詞・する","名・な形":"名詞・な形","名サ・な形":"名詞・する・な形","名・副":"名詞・副詞","名・副・な形":"名詞・副詞・な形","名・接尾":"名詞・接尾","名・接頭":"名詞・接頭","い形":"い形容詞","な形":"な形容詞","副":"副詞","副サ":"副詞・する","副・感":"副詞・感嘆","感":"感嘆詞","代":"代名詞","連體":"連體詞","接尾":"接尾詞","接續":"接續詞","接續・副":"接續詞・副詞","數":"數詞"};
+const vlab=p=>{const g=p[0]==="五"?"I類（五段）":"II類（一段）";const t=p.slice(1)==="自"?"自動詞":p.slice(1)==="他"?"他動詞":"自・他動詞";return "動詞 "+g+"・"+t};
+const isV=p=>p[0]==="五"||p[0]==="一";
+const cat=p=>isV(p)?"v":p.includes("い形")?"i":p.includes("な形")?"na":p.startsWith("名")?"n":p.startsWith("副")?"adv":"etc";
+const CATS=[["all","全部"],["n","名詞"],["v","動詞"],["i","い形容詞"],["na","な形容詞"],["adv","副詞"],["etc","其他"]];
+const ROWS="あかさたなはまやらわ".split("");
+const BASE={};"あいうえお|かきくけこがぎぐげご|さしすせそざじずぜぞ|たちつてとだぢづでど|なにぬねの|はひふへほばびぶべぼぱぴぷぺぽ|まみむめも|やゆよゃゅょ|らりるれろ|わをん".split("|").forEach((s,i)=>[...s].forEach(c=>BASE[c]=ROWS[i]));
+const hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const D=RAW.map(([w,k,p,z],i)=>{const r=hira(k||w);return{id:i,w,k,p,z,r,row:BASE[r[0]]||"あ",cat:cat(p),pl:isV(p)?vlab(p):(POSN[p]||p)}}).sort((a,b)=>a.r.localeCompare(b.r,"ja"));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isK=s=>/[一-鿿々〆]/.test(s);
+const rb=d=>{if(!d.k||d.k===d.w)return esc(d.w);const parts=d.w.match(/[一-鿿々〆]+|[^一-鿿々〆]+/g);const re=new RegExp("^"+parts.map(p=>isK(p)?"(.+?)":"("+hira(p).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")").join("")+"$");const m=hira(d.k).match(re);if(!m)return`<ruby>${esc(d.w)}<rt>${esc(d.k)}</rt></ruby>`;return parts.map((p,i)=>isK(p)?`<ruby>${esc(p)}<rt>${esc(m[i+1])}</rt></ruby>`:esc(p)).join("")};
+let got=new Set();try{got=new Set(JSON.parse(localStorage.getItem("n4got")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("n4got",JSON.stringify([...got]))}catch(e){}};
+const st={q:"",cat:"all",row:"all",todo:false,hide:false};
+const $=id=>document.getElementById(id);
+function view(){const q=st.q.trim().toLowerCase();return D.filter(d=>(st.cat==="all"||d.cat===st.cat)&&(st.row==="all"||d.row===st.row)&&(!st.todo||!got.has(d.w+d.k))&&(!q||d.w.includes(q)||d.r.includes(hira(q))||d.z.includes(q)))}
+function tally(){const n=c=>D.filter(d=>d.cat===c).length;$("tally").innerHTML=[["全部",D.length],["名詞",n("n")],["動詞",n("v")],["形容詞",n("i")+n("na")],["已記住",got.size,"done"]].map(([l,v,c])=>`<div class="${c||""}"><b>${v}</b><span>${l}</span></div>`).join("")}
+function chips(){$("posChips").innerHTML=CATS.map(([k,l])=>`<button class="chip" data-cat="${k}" aria-pressed="${st.cat===k}">${l}</button>`).join("");$("rowChips").innerHTML=[["all","全部行"],...ROWS.map(r=>[r,r])].map(([k,l])=>`<button class="chip ${k==="all"?"":"kana"}" data-row="${k}" aria-pressed="${st.row===k}">${l}</button>`).join("")}
+function list(){const v=view();$("count").textContent=`顯示 ${v.length} 個`;if(!v.length){$("list").innerHTML='<p class="empty">沒有符合的單字，換個關鍵字或篩選試試。</p>';return}
+const g={};v.forEach(d=>(g[d.row]=g[d.row]||[]).push(d));
+$("list").innerHTML=ROWS.filter(r=>g[r]).map(r=>`<h2>${r}行 <small>${g[r].length} 個</small></h2><div class="scroll"><table><thead><tr><th>單字</th><th>詞性</th><th>中文</th><th>記住</th></tr></thead><tbody>${g[r].map(d=>{const key=d.w+d.k;return`<tr class="${got.has(key)?"got":""}"><td class="w">${rb(d)}</td><td class="p"><span class="${d.cat==="v"?"v":""}">${esc(d.pl)}</span></td><td class="z"><span>${esc(d.z)}</span></td><td class="m"><button data-got="${esc(key)}" aria-label="標記記住">✓</button></td></tr>`}).join("")}</tbody></table></div>`).join("")}
+let pool=D,ci=0,flip=false;
+function card(){if(!pool.length){$("cFace").innerHTML='<div class="k">這個篩選沒有單字</div>';$("cNo").textContent="";$("cPos").textContent="";return}
+const d=pool[ci%pool.length];$("cNo").textContent=`${ci%pool.length+1} / ${pool.length}`;$("cPos").textContent=flip?d.pl:"";
+$("cFace").innerHTML=`<div class="w">${rb(d)}</div>`+(flip?`<div class="z">${esc(d.z)}</div>`:"");
+$("cHint").textContent=flip?(got.has(d.w+d.k)?"已記住 ✓":"點一下翻回正面"):"點一下（或按空白鍵）翻面"}
+function sync(){pool=view();if(!pool.length)pool=[];ci=0;flip=false;card()}
+function render(){tally();chips();list()}
+$("card").onclick=()=>{flip=!flip;card()};
+$("card").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip=!flip;card()}};
+const step=n=>{if(!pool.length)return;ci=(ci+n+pool.length)%pool.length;flip=false;card()};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("shuf").onclick=()=>{if(!pool.length)return;ci=Math.floor(Math.random()*pool.length);flip=false;card()};
+$("got").onclick=()=>{if(!pool.length)return;const d=pool[ci%pool.length];got.add(d.w+d.k);save();tally();list();step(1)};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+$("q").oninput=e=>{st.q=e.target.value;list();sync()};
+$("posChips").onclick=e=>{const b=e.target.closest("[data-cat]");if(!b)return;st.cat=b.dataset.cat;chips();list();sync()};
+$("rowChips").onclick=e=>{const b=e.target.closest("[data-row]");if(!b)return;st.row=b.dataset.row;chips();list();sync()};
+$("todo").onclick=e=>{st.todo=!st.todo;e.target.setAttribute("aria-pressed",st.todo);list();sync()};
+$("hide").onclick=e=>{st.hide=!st.hide;e.target.setAttribute("aria-pressed",st.hide);document.body.classList.toggle("hide",st.hide)};
+$("list").onclick=e=>{const b=e.target.closest("[data-got]");if(b){const k=b.dataset.got;got.has(k)?got.delete(k):got.add(k);save();b.closest("tr").classList.toggle("got",got.has(k));tally();card();return}
+const s=e.target.closest("td.z span");if(s&&st.hide)s.classList.toggle("show")};
+render();pool=D;ci=Math.floor(Math.random()*D.length);card();
+}
+</script>
+</body></html>
