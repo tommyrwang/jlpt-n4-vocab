@@ -13,9 +13,9 @@
 3. 「設定（Settings）」分頁 → **授權網域（Authorized domains）** → 新增網域：`tommyrwang.github.io`
 
 ## 3. 建立資料庫
-1. 左側選單：**建構 → Firestore Database → 建立資料庫**。
-2. 位置選 `asia-east1`（台灣），模式選「正式版模式（production mode）」。
-3. 建好後切到 **規則（Rules）** 分頁，把內容整個換成下面這段，按「發布」：
+1. 左側選單：**資料庫與儲存空間（Databases & Storage）→ Firestore → 建立資料庫**。找不到的話，直接打開 <https://console.firebase.google.com/project/_/firestore>，選你的專案。
+2. 如果問你要用 Standard 還是 Enterprise 版，選 **Standard**。位置選 `asia-east1`（台灣），模式選「正式版模式（production mode）」。
+3. 建好後，在 Firestore 頁面上方切到 **規則（Rules）** 分頁，把內容整個換成下面這段，按「發布」：
 
 ```
 rules_version = '2';
