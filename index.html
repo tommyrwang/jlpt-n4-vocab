@@ -76,6 +76,7 @@ td.w{line-height:1.9}
 td.w rt{font-size:12px}
 .card .w{line-height:1.5}
 .card .w rt{font-size:.34em}
+.syncline{margin:14px 0 0;font-size:13px;color:#d6def0}
 .empty{padding:40px 0;color:var(--mute);text-align:center}
 .foot{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:32px}
 .foot a{color:inherit}
@@ -89,8 +90,10 @@ td.w rt{font-size:12px}
   <div class="wrap">
     <div>
       <h1>N4 單字表</h1>
-      <p class="sub">JLPT Sensei 的 N4 單字清單，共 571 個字，翻成繁體中文。動詞標出 I／II 類和自他動詞。點卡片翻面看答案，記住的字打勾，進度只存在你這台裝置。</p>
+      <p class="sub">JLPT Sensei 的 N4 單字清單，共 571 個字，翻成繁體中文。動詞標出 I／II 類和自他動詞。點卡片翻面看答案，記住的字打勾，用 Google 登入後，進度會同步到你的帳號，換手機或電腦都看得到。</p>
       <div class="tally" id="tally"></div>
+      <p class="syncline" id="sync">正在載入…</p>
+      <button id="login" hidden style="margin-top:10px">用 Google 登入同步</button>
     </div>
     <div>
       <div class="deck">
@@ -147,7 +150,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const isK=s=>/[一-鿿々〆]/.test(s);
 const rb=d=>{if(!d.k||d.k===d.w)return esc(d.w);const parts=d.w.match(/[一-鿿々〆]+|[^一-鿿々〆]+/g);const re=new RegExp("^"+parts.map(p=>isK(p)?"(.+?)":"("+hira(p).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")").join("")+"$");const m=hira(d.k).match(re);if(!m)return`<ruby>${esc(d.w)}<rt>${esc(d.k)}</rt></ruby>`;return parts.map((p,i)=>isK(p)?`<ruby>${esc(p)}<rt>${esc(m[i+1])}</rt></ruby>`:esc(p)).join("")};
 let got=new Set();try{got=new Set(JSON.parse(localStorage.getItem("n4got")||"[]"))}catch(e){}
-const save=()=>{try{localStorage.setItem("n4got",JSON.stringify([...got]))}catch(e){}};
+let ref=null,tm=null,lastRemote=null;
+const setSync=t=>{const el=document.getElementById("sync");if(el)el.textContent=t};
+const push=()=>{if(!ref)return;clearTimeout(tm);tm=setTimeout(async()=>{tm=null;const arr=[...got].sort();const s=JSON.stringify(arr);if(s===lastRemote)return;try{await ref.set({got:arr,updatedAt:Date.now()});lastRemote=s;setSync(`已同步，共記住 ${arr.length} 個`)}catch(e){setSync("同步失敗，這次的記錄先存在這台裝置")}},800)};
+const save=()=>{try{localStorage.setItem("n4got",JSON.stringify([...got]))}catch(e){}push()};
 const st={q:"",cat:"all",row:"all",todo:false,hide:false};
 const $=id=>document.getElementById(id);
 function view(){const q=st.q.trim().toLowerCase();return D.filter(d=>(st.cat==="all"||d.cat===st.cat)&&(st.row==="all"||d.row===st.row)&&(!st.todo||!got.has(d.w+d.k))&&(!q||d.w.includes(q)||d.r.includes(hira(q))||d.z.includes(q)))}
@@ -178,6 +184,23 @@ $("hide").onclick=e=>{st.hide=!st.hide;e.target.setAttribute("aria-pressed",st.h
 $("list").onclick=e=>{const b=e.target.closest("[data-got]");if(b){const k=b.dataset.got;got.has(k)?got.delete(k):got.add(k);save();b.closest("tr").classList.toggle("got",got.has(k));tally();card();return}
 const s=e.target.closest("td.z span");if(s&&st.hide)s.classList.toggle("show")};
 render();pool=D;ci=Math.floor(Math.random()*D.length);card();
+/* ===== Firebase 設定：把 Firebase 主控台給你的 firebaseConfig 貼在這裡（取代 null） ===== */
+const FB_CONFIG=null;
+/* ====================================================================================== */
+(async()=>{const local="記錄只存在這台裝置的瀏覽器";if(!FB_CONFIG){setSync(local);return}
+const btn=$("login");
+try{const B="https://www.gstatic.com/firebasejs/10.12.2/";
+const [{initializeApp},{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged},{getFirestore,doc,setDoc,onSnapshot}]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+const app=initializeApp(FB_CONFIG),auth=getAuth(app),fs=getFirestore(app);let unsub=null;btn.hidden=false;
+btn.onclick=async()=>{try{auth.currentUser?await signOut(auth):await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){setSync("登入失敗："+(e.code||e.message))}};
+onAuthStateChanged(auth,u=>{if(unsub){unsub();unsub=null}ref=null;
+if(!u){btn.textContent="用 Google 登入同步";setSync(local+"（登入後可跨裝置同步）");return}
+btn.textContent="登出";const d=doc(fs,"users",u.uid);ref={set:data=>setDoc(d,data)};let first=true;
+unsub=onSnapshot(d,snap=>{const remote=(snap.data()?.got)||[];lastRemote=JSON.stringify([...remote].sort());
+if(first){first=false;got=new Set([...got,...remote]);save()}else if(!tm){got=new Set(remote)}
+setSync(`已同步到 ${u.email||"你的 Google 帳號"}，共記住 ${got.size} 個`);tally();list();card()},e=>setSync("同步失敗："+(e.code||e.message)))})
+}catch(e){setSync(local+"（Firebase 載入失敗）")}})();
 }
 </script>
+
 </body></html>
