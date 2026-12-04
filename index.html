@@ -185,7 +185,13 @@ $("list").onclick=e=>{const b=e.target.closest("[data-got]");if(b){const k=b.dat
 const s=e.target.closest("td.z span");if(s&&st.hide)s.classList.toggle("show")};
 render();pool=D;ci=Math.floor(Math.random()*D.length);card();
 /* ===== Firebase 設定：把 Firebase 主控台給你的 firebaseConfig 貼在這裡（取代 null） ===== */
-const FB_CONFIG=null;
+const FB_CONFIG=
+  apiKey: "AIzaSyB8AvTd9mQaznnL4YJQZi7rH-SGaF9tB_0",
+  authDomain: "jlpt-n4-vocab.firebaseapp.com",
+  projectId: "jlpt-n4-vocab",
+  storageBucket: "jlpt-n4-vocab.firebasestorage.app",
+  messagingSenderId: "701983172377",
+  appId: "1:701983172377:web:6ac5e8846d740f847bc788";
 /* ====================================================================================== */
 (async()=>{const local="記錄只存在這台裝置的瀏覽器";if(!FB_CONFIG){setSync(local);return}
 const btn=$("login");
